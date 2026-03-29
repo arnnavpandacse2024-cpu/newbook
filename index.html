@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhaiya Restaurant – Online Food & Hall Booking</title>
+  <meta name="description" content="Bhaiya Restaurant: Book delicious food delivered to your door or reserve our premium banquet halls for any occasion." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ─────────────────────────────────────────────
+       NAVBAR
+  ───────────────────────────────────────────── -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand" onclick="showPage('home')">
+      <span class="nav-logo">🍽️</span>
+      <span class="nav-title">Bhaiya Restaurant</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <button class="nav-btn" onclick="showPage('home')" id="navHome">Home</button>
+      <button class="nav-btn" onclick="showPage('user-home')" id="navBook">Book Now</button>
+      <button class="nav-btn nav-admin" onclick="showPage('admin-login')" id="navAdmin">Admin</button>
+      <button class="nav-btn nav-logout hidden" onclick="adminLogout()" id="navLogout">Logout</button>
+    </div>
+    <button class="nav-hamburger" onclick="toggleNav()" id="navHamburger" aria-label="Menu">☰</button>
+  </nav>
+
+  <!-- ─────────────────────────────────────────────
+       PAGE: HOME
+  ───────────────────────────────────────────── -->
+  <section id="page-home" class="page active">
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <div class="hero-badge">✨ Premium Dining Experience</div>
+        <h1 class="hero-title">
+          Welcome to<br/>
+          <span class="gradient-text">Bhaiya Restaurant</span>
+        </h1>
+        <p class="hero-sub">Authentic flavors delivered to your door or celebrate your special moments in our elegant banquet halls.</p>
+        <div class="hero-actions">
+          <button class="btn-primary btn-large" onclick="showPage('user-home')" id="homeBookBtn">
+            <span>🛒</span> Book Now
+          </button>
+          <button class="btn-outline btn-large" onclick="showPage('admin-login')" id="homeAdminBtn">
+            <span>🔐</span> Admin Login
+          </button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <span class="stat-num">200+</span>
+            <span class="stat-lbl">Menu Items</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num">3</span>
+            <span class="stat-lbl">Premium Cabins</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num">10 KM</span>
+            <span class="stat-lbl">Free Delivery Zone</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-image">🍛</div>
+    </div>
+
+    <!-- Services Preview -->
+    <div class="services container">
+      <h2 class="section-title">Our Services</h2>
+      <div class="services-grid">
+        <div class="service-card" onclick="checkAndGoFood()">
+          <div class="service-icon">🛵</div>
+          <h3>Food Delivery</h3>
+          <p>Fresh, hot meals delivered within 10 KM radius. Order from our extensive menu of 200+ items.</p>
+          <div class="service-tag" id="foodStatusTag">Loading…</div>
+        </div>
+        <div class="service-card" onclick="checkAndGoHall()">
+          <div class="service-icon">🎉</div>
+          <h3>Hall Booking</h3>
+          <p>3 premium cabins for birthdays, anniversaries, and corporate events. Book your moment today.</p>
+          <div class="service-tag" id="hallStatusTag">Loading…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       PAGE: ADMIN LOGIN
+  ───────────────────────────────────────────── -->
+  <section id="page-admin-login" class="page">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-icon">🔐</div>
+        <h2>Admin Login</h2>
+        <p class="auth-sub">Enter your admin password to manage bookings</p>
+        <div class="form-group">
+          <label for="adminPassInput">Password</label>
+          <input type="password" id="adminPassInput" placeholder="Enter admin password" onkeydown="if(event.key==='Enter') adminLogin()" />
+        </div>
+        <p class="auth-hint">Default password: <strong>admin123</strong></p>
+        <button class="btn-primary w-full" onclick="adminLogin()" id="adminLoginBtn">Login</button>
+        <p class="error-msg hidden" id="loginError">❌ Incorrect password. Try again.</p>
+        <button class="btn-ghost mt-sm" onclick="showPage('home')">← Back to Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       PAGE: ADMIN DASHBOARD
+  ───────────────────────────────────────────── -->
+  <section id="page-admin-dashboard" class="page">
+    <div class="container admin-container">
+      <div class="admin-header">
+        <h1>⚙️ Admin Dashboard</h1>
+        <p>Manage your restaurant settings, menu, and bookings</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" id="tabFoodBtn" onclick="switchAdminTab('food')" role="tab" aria-selected="true">🍽️ Food Booking</button>
+        <button class="tab-btn" id="tabHallBtn" onclick="switchAdminTab('hall')" role="tab" aria-selected="false">🎉 Hall Booking</button>
+        <button class="tab-btn" id="tabHistoryBtn" onclick="switchAdminTab('history')" role="tab" aria-selected="false">📋 History</button>
+      </div>
+
+      <!-- ── ADMIN FOOD TAB ── -->
+      <div id="adminFoodTab" class="tab-content active">
+
+        <!-- Booking Toggle -->
+        <div class="admin-card">
+          <div class="card-row">
+            <div>
+              <h3>Food Booking Status</h3>
+              <p class="card-desc">Enable or disable food ordering for customers</p>
+            </div>
+            <label class="toggle" id="foodBookingToggle">
+              <input type="checkbox" id="foodBookingChk" onchange="toggleFoodBooking()" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <p class="status-text" id="foodStatusText">Loading…</p>
+        </div>
+
+        <!-- KM Pricing -->
+        <div class="admin-card">
+          <h3>🚗 Delivery KM Pricing</h3>
+          <p class="card-desc">Set price per kilometre. Max delivery: 10 KM</p>
+          <div class="input-row">
+            <div class="form-group">
+              <label for="kmPriceInput">Price per KM (₹)</label>
+              <input type="number" id="kmPriceInput" placeholder="e.g. 20" min="1" />
+            </div>
+            <button class="btn-secondary" onclick="saveKmPrice()" id="kmSaveBtn">Save</button>
+          </div>
+          <p class="info-text" id="kmPriceDisplay">Current: ₹20/KM</p>
+        </div>
+
+        <!-- UPI / Payment -->
+        <div class="admin-card">
+          <h3>💳 Payment Details</h3>
+          <p class="card-desc">UPI ID or payment info shown on customer bills</p>
+          <div class="input-row">
+            <div class="form-group">
+              <label for="upiInput">UPI ID / Payment Info</label>
+              <input type="text" id="upiInput" placeholder="e.g. bhaiya@upi or phone number" />
+            </div>
+            <button class="btn-secondary" onclick="saveUPI()" id="upiSaveBtn">Save</button>
+          </div>
+          <p class="info-text" id="upiDisplay">Not set</p>
+        </div>
+
+        <!-- Add Menu Item -->
+        <div class="admin-card">
+          <h3>➕ Add Menu Item</h3>
+          <p class="card-desc">Add items to the menu (max 200 items)</p>
+          <div class="menu-add-grid">
+            <div class="form-group">
+              <label for="itemNameInput">Item Name</label>
+              <input type="text" id="itemNameInput" placeholder="e.g. Butter Chicken" />
+            </div>
+            <div class="form-group">
+              <label for="itemCatInput">Category</label>
+              <select id="itemCatInput">
+                <option value="Main Course">Main Course</option>
+                <option value="Starter">Starter</option>
+                <option value="Biryani">Biryani</option>
+                <option value="Roti / Bread">Roti / Bread</option>
+                <option value="Rice">Rice</option>
+                <option value="Dal">Dal</option>
+                <option value="Paneer">Paneer</option>
+                <option value="Chicken">Chicken</option>
+                <option value="Mutton">Mutton</option>
+                <option value="Fish">Fish</option>
+                <option value="Egg">Egg</option>
+                <option value="Veg">Veg</option>
+                <option value="Dessert">Dessert</option>
+                <option value="Beverage">Beverage</option>
+                <option value="Snacks">Snacks</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="itemPriceInput">Price (₹)</label>
+              <input type="number" id="itemPriceInput" placeholder="e.g. 250" min="1" />
+            </div>
+            <button class="btn-secondary add-item-btn" onclick="addMenuItem()" id="addItemBtn">+ Add Item</button>
+          </div>
+          <p class="error-msg hidden" id="menuAddError"></p>
+          <p class="info-text" id="menuCountText">0 / 200 items</p>
+        </div>
+
+        <!-- Menu List -->
+        <div class="admin-card">
+          <div class="card-row">
+            <h3>📋 Menu Items</h3>
+            <input type="text" id="menuSearchInput" placeholder="Search items…" class="search-input" oninput="renderMenuAdmin()" />
+          </div>
+          <div id="adminMenuList" class="menu-admin-list">
+            <p class="empty-state">No items added yet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ADMIN HALL TAB ── -->
+      <div id="adminHallTab" class="tab-content">
+
+        <!-- Hall Toggle -->
+        <div class="admin-card">
+          <div class="card-row">
+            <div>
+              <h3>Hall Booking Status</h3>
+              <p class="card-desc">Enable or disable hall booking for customers</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="hallBookingChk" onchange="toggleHallBooking()" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <p class="status-text" id="hallStatusText">Loading…</p>
+        </div>
+
+        <!-- Hall Rates -->
+        <div class="admin-card">
+          <h3>💰 Hall Pricing</h3>
+          <p class="card-desc">Choose ONE pricing method per booking</p>
+          <div class="input-row">
+            <div class="form-group">
+              <label for="hallHourRateInput">Per Hour Rate (₹)</label>
+              <input type="number" id="hallHourRateInput" placeholder="e.g. 1000" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="hallPersonRateInput">Per Person Rate (₹)</label>
+              <input type="number" id="hallPersonRateInput" placeholder="e.g. 200" min="0" />
+            </div>
+            <button class="btn-secondary" onclick="saveHallRates()" id="hallRateSaveBtn">Save</button>
+          </div>
+          <p class="info-text" id="hallRateDisplay">Not set</p>
+        </div>
+
+        <!-- Hall Bookings List -->
+        <div class="admin-card">
+          <h3>📅 Hall Bookings</h3>
+          <div class="admin-card-inner">
+            <label for="hallDateFilter">Filter by Date:</label>
+            <input type="date" id="hallDateFilter" onchange="renderHallBookingsAdmin()" />
+            <button class="btn-ghost btn-sm" onclick="document.getElementById('hallDateFilter').value='';renderHallBookingsAdmin()">Clear</button>
+          </div>
+          <div id="adminHallBookingList" class="hall-booking-list">
+            <p class="empty-state">No hall bookings yet.</p>
+          </div>
+        </div>
+
+        <!-- Extra Charge -->
+        <div class="admin-card">
+          <h3>⚡ Add Extra Charge to Booking</h3>
+          <p class="card-desc">Manually add extra charges to a specific hall booking</p>
+          <div class="input-row">
+            <div class="form-group">
+              <label for="extraBookingIdInput">Booking ID</label>
+              <input type="text" id="extraBookingIdInput" placeholder="Enter booking ID" />
+            </div>
+            <div class="form-group">
+              <label for="extraChargeInput">Extra Charge (₹)</label>
+              <input type="number" id="extraChargeInput" placeholder="Amount" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="extraChargeNoteInput">Note (reason)</label>
+              <input type="text" id="extraChargeNoteInput" placeholder="e.g. Extended time" />
+            </div>
+            <button class="btn-secondary" onclick="applyExtraCharge()" id="extraChargeBtn">Apply</button>
+          </div>
+          <p class="error-msg hidden" id="extraChargeError"></p>
+        </div>
+      </div>
+
+      <!-- ── ADMIN HISTORY TAB ── -->
+      <div id="adminHistoryTab" class="tab-content">
+        <div class="admin-card">
+          <h3>🛵 Food Order History</h3>
+          <div id="adminFoodHistory" class="history-list">
+            <p class="empty-state">No food orders yet.</p>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h3>🎉 Hall Booking History</h3>
+          <div id="adminHallHistory" class="history-list">
+            <p class="empty-state">No hall bookings yet.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       PAGE: USER HOME
+  ───────────────────────────────────────────── -->
+  <section id="page-user-home" class="page">
+    <div class="user-home container">
+      <div class="user-home-header">
+        <h1>What would you like to do?</h1>
+        <p>Choose a service to get started</p>
+      </div>
+      <div class="user-choice-grid">
+        <div class="choice-card" id="choiceFood" onclick="checkAndGoFoodUser()">
+          <div class="choice-icon">🛵</div>
+          <h2>Food Booking</h2>
+          <p>Order food from our menu and get it delivered to your location within 10 KM</p>
+          <div class="choice-status" id="foodStatusUser">Checking…</div>
+          <button class="btn-primary mt-md" id="foodChoiceBtn">Order Food →</button>
+        </div>
+        <div class="choice-card" id="choiceHall" onclick="checkAndGoHallUser()">
+          <div class="choice-icon">🎉</div>
+          <h2>Hall Booking</h2>
+          <p>Reserve a cabin for your birthday, anniversary, or any special function</p>
+          <div class="choice-status" id="hallStatusUser">Checking…</div>
+          <button class="btn-primary mt-md" id="hallChoiceBtn">Book Hall →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       PAGE: FOOD BOOKING (USER)
+  ───────────────────────────────────────────── -->
+  <section id="page-food-booking" class="page">
+    <div class="container booking-container">
+      <div class="booking-header">
+        <button class="btn-back" onclick="showPage('user-home')">← Back</button>
+        <h1>🛵 Food Booking</h1>
+        <p>Fill your details, select items, and place your order</p>
+      </div>
+
+      <div class="booking-layout">
+        <!-- User Details Form -->
+        <div class="booking-form-section">
+          <div class="admin-card">
+            <h3>👤 Your Details</h3>
+            <div class="form-group">
+              <label for="foodName">Full Name *</label>
+              <input type="text" id="foodName" placeholder="Enter your full name" />
+            </div>
+            <div class="form-group">
+              <label for="foodPhone">Phone Number *</label>
+              <input type="tel" id="foodPhone" placeholder="10-digit mobile number" maxlength="10" />
+            </div>
+            <div class="form-group">
+              <label for="foodLocation">Delivery Location / Address *</label>
+              <textarea id="foodLocation" placeholder="Enter your full delivery address" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="foodDistance">Distance from Hotel (KM) * <span class="hint">(Max 10 KM)</span></label>
+              <input type="number" id="foodDistance" placeholder="e.g. 3.5" min="0.1" max="10" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label for="foodMapLink">Google Maps Link <span class="hint">(optional)</span></label>
+              <input type="url" id="foodMapLink" placeholder="https://maps.google.com/..." />
+            </div>
+          </div>
+
+          <!-- Cart Summary -->
+          <div class="admin-card" id="cartSummaryCard" style="display:none;">
+            <h3>🛒 Your Cart</h3>
+            <div id="cartItems"></div>
+            <div class="cart-total">
+              <span>Food Total:</span> <span id="cartFoodTotal">₹0</span>
+            </div>
+            <div class="cart-total">
+              <span>Delivery Charge (<span id="cartDistText">0</span> KM × ₹<span id="cartKmRate">20</span>):</span>
+              <span id="cartDeliveryCharge">₹0</span>
+            </div>
+            <div class="cart-total grand">
+              <span>Grand Total:</span> <span id="cartGrandTotal">₹0</span>
+            </div>
+            <button class="btn-primary w-full mt-sm" onclick="generateFoodBill()" id="generateFoodBillBtn">Generate Bill & Order</button>
+            <p class="error-msg hidden" id="foodOrderError"></p>
+          </div>
+        </div>
+
+        <!-- Menu Selection -->
+        <div class="booking-menu-section">
+          <div class="admin-card">
+            <div class="card-row mb-sm">
+              <h3>🍽️ Select Items</h3>
+              <input type="text" id="userMenuSearch" placeholder="Search menu…" class="search-input" oninput="renderUserMenu()" />
+            </div>
+            <!-- Category Filter -->
+            <div id="categoryTabs" class="category-tabs"></div>
+            <!-- Menu Items -->
+            <div id="userMenuList" class="user-menu-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       PAGE: HALL BOOKING (USER)
+  ───────────────────────────────────────────── -->
+  <section id="page-hall-booking" class="page">
+    <div class="container booking-container">
+      <div class="booking-header">
+        <button class="btn-back" onclick="showPage('user-home')">← Back</button>
+        <h1>🎉 Hall Booking</h1>
+        <p>Reserve your perfect cabin for your special occasion</p>
+      </div>
+
+      <!-- Notice -->
+      <div class="notice-banner">
+        <span>📢</span>
+        <div>
+          <strong>Important Notice:</strong> Please book your cabin at least <strong>24 hours in advance</strong>.
+          Extra time charges may be applied by admin manually after the event.
+        </div>
+      </div>
+
+      <div class="admin-card hall-form-card">
+        <h3>📝 Booking Details</h3>
+        <div class="hall-form-grid">
+          <div class="form-group">
+            <label for="hallName">Full Name *</label>
+            <input type="text" id="hallName" placeholder="Enter your full name" />
+          </div>
+          <div class="form-group">
+            <label for="hallPhone">Phone Number *</label>
+            <input type="tel" id="hallPhone" placeholder="10-digit mobile number" maxlength="10" />
+          </div>
+          <div class="form-group">
+            <label for="hallFunctionName">Function / Occasion *</label>
+            <input type="text" id="hallFunctionName" placeholder="e.g. Birthday, Anniversary, Corporate…" />
+          </div>
+          <div class="form-group">
+            <label for="hallDate">Date *</label>
+            <input type="date" id="hallDate" onchange="checkHallAvailability()" />
+          </div>
+          <div class="form-group">
+            <label for="hallStartTime">Start Time *</label>
+            <input type="time" id="hallStartTime" />
+          </div>
+          <div class="form-group">
+            <label for="hallEndTime">End Time *</label>
+            <input type="time" id="hallEndTime" />
+          </div>
+          <div class="form-group">
+            <label for="hallMembers">Total Members *</label>
+            <input type="number" id="hallMembers" placeholder="Number of guests" min="1" />
+          </div>
+          <div class="form-group">
+            <label for="hallPricingMode">Pricing Mode *</label>
+            <select id="hallPricingMode" onchange="updateHallPricePreview()">
+              <option value="hour">Per Hour</option>
+              <option value="person">Per Person</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Availability Display -->
+        <div id="hallAvailSection" class="hall-avail-section">
+          <div id="hallAvailDisplay"></div>
+        </div>
+
+        <!-- Price Preview -->
+        <div class="price-preview" id="hallPricePreview"></div>
+
+        <p class="error-msg hidden" id="hallBookingError"></p>
+        <button class="btn-primary w-full mt-md" onclick="generateHallBill()" id="generateHallBillBtn">Generate Bill & Book Cabin</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       PAGE: FOOD BILL
+  ───────────────────────────────────────────── -->
+  <section id="page-bill-food" class="page">
+    <div class="container">
+      <div class="bill-actions no-print">
+        <button class="btn-back" onclick="showPage('food-booking')">← New Order</button>
+        <button class="btn-primary" onclick="printBill()" id="printFoodBillBtn">🖨️ Print</button>
+        <button class="btn-secondary" onclick="downloadPDF('food')" id="downloadFoodPdfBtn">⬇️ Download PDF</button>
+        <button class="btn-ghost" onclick="showPage('home')" id="goHomeFromFoodBillBtn">🏠 Home</button>
+      </div>
+      <div id="foodBillContent" class="bill-paper">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       PAGE: HALL BILL
+  ───────────────────────────────────────────── -->
+  <section id="page-bill-hall" class="page">
+    <div class="container">
+      <div class="bill-actions no-print">
+        <button class="btn-back" onclick="showPage('hall-booking')">← New Booking</button>
+        <button class="btn-primary" onclick="printBill()" id="printHallBillBtn">🖨️ Print</button>
+        <button class="btn-secondary" onclick="downloadPDF('hall')" id="downloadHallPdfBtn">⬇️ Download PDF</button>
+        <button class="btn-ghost" onclick="showPage('home')" id="goHomeFromHallBillBtn">🏠 Home</button>
+      </div>
+      <div id="hallBillContent" class="bill-paper">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────
+       TOAST NOTIFICATION
+  ───────────────────────────────────────────── -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- ─────────────────────────────────────────────
+       MODAL (for item edit)
+  ───────────────────────────────────────────── -->
+  <div id="editModal" class="modal-overlay hidden" onclick="closeEditModal(event)">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <h3 id="editModalTitle">Edit Menu Item</h3>
+      <div class="form-group">
+        <label for="editItemName">Item Name</label>
+        <input type="text" id="editItemName" />
+      </div>
+      <div class="form-group">
+        <label for="editItemPrice">Price (₹)</label>
+        <input type="number" id="editItemPrice" min="0" />
+      </div>
+      <div class="form-group">
+        <label for="editItemDiscount">Discount (%)</label>
+        <input type="number" id="editItemDiscount" min="0" max="100" placeholder="0 = no discount" />
+      </div>
+      <div class="form-group">
+        <label for="editItemCat">Category</label>
+        <select id="editItemCat">
+          <option value="Main Course">Main Course</option>
+          <option value="Starter">Starter</option>
+          <option value="Biryani">Biryani</option>
+          <option value="Roti / Bread">Roti / Bread</option>
+          <option value="Rice">Rice</option>
+          <option value="Dal">Dal</option>
+          <option value="Paneer">Paneer</option>
+          <option value="Chicken">Chicken</option>
+          <option value="Mutton">Mutton</option>
+          <option value="Fish">Fish</option>
+          <option value="Egg">Egg</option>
+          <option value="Veg">Veg</option>
+          <option value="Dessert">Dessert</option>
+          <option value="Beverage">Beverage</option>
+          <option value="Snacks">Snacks</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="saveEditItem()" id="saveEditItemBtn">Save Changes</button>
+        <button class="btn-ghost" onclick="closeModal()" id="cancelEditItemBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

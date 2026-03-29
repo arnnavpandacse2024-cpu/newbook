@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: bhaiya-restaurant
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: '3000'
+      - key: MONGODB_URI
+        sync: false # Requires manually setting the MongoDB URI in Render Dashboard since it contains a secret
